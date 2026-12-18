@@ -1,8 +1,8 @@
 package org.alixar.daw2.mariojurado.dwese2627_OpenDevCrud_webapp_mariojurado.services;
 
 import org.alixar.daw2.mariojurado.dwese2627_OpenDevCrud_webapp_mariojurado.dtos.*;
-
-import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 /**
  * Servicio del CRUD de proyectos.
@@ -12,9 +12,7 @@ import java.util.List;
  */
 public interface ProyectoService {
 
-    List<ProyectoDTO> listPage(int page, int size, String sortField, String sortDir);
-
-    long count();
+    Page<ProyectoDTO> list(Pageable pageable);
 
     ProyectoDetailDTO getDetail(Long id);
 

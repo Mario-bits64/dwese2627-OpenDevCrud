@@ -1,33 +1,34 @@
 <!-- fragments/pagination.html -->
+<!-- Trabaja con el objeto Page de Spring Data (atributo "page") y el sort actual ("sortParam") -->
 <div th:fragment="pagination(baseUrl)" xmlns:th="http://www.thymeleaf.org"
      class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 mt-3"
-     th:if="${totalPages != null and totalPages > 0}">
+     th:if="${page != null and page.totalPages > 0}">
     <!-- Info de página: "Página X de Y (N registros en total)" -->
     <div>
-        <span th:text="#{msg.pagination.info(${currentPage} + 1, ${totalPages}, ${totalElements})}"></span>
+        <span th:text="#{msg.pagination.info(${page.number} + 1, ${page.totalPages}, ${page.totalElements})}"></span>
     </div>
     <!-- Controles de paginación -->
     <nav th:aria-label="#{msg.pagination.aria.label}">
         <ul class="pagination mb-0">
             <!-- Botón Anterior -->
-            <li class="page-item" th:classappend="${currentPage == 0} ? ' disabled'">
+            <li class="page-item" th:classappend="${page.first} ? ' disabled'">
                 <a class="page-link"
-                   th:href="@{${baseUrl}(page=${currentPage - 1}, size=${pageSize}, sortField=${sortField}, sortDir=${sortDir})}"
+                   th:href="@{${baseUrl}(page=${page.number - 1}, size=${page.size}, sort=${sortParam})}"
                    th:aria-label="#{msg.pagination.prev}">
                     <span aria-hidden="true">&laquo;</span>
                 </a>
             </li>
             <!-- Números de página -->
             <li class="page-item"
-                th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
-                th:classappend="${i} == ${currentPage} ? ' active'">
+                th:each="i : ${#numbers.sequence(0, page.totalPages - 1)}"
+                th:classappend="${i} == ${page.number} ? ' active'">
                 <a class="page-link" th:text="${i + 1}"
-                   th:href="@{${baseUrl}(page=${i}, size=${pageSize}, sortField=${sortField}, sortDir=${sortDir})}"></a>
+                   th:href="@{${baseUrl}(page=${i}, size=${page.size}, sort=${sortParam})}"></a>
             </li>
             <!-- Botón Siguiente -->
-            <li class="page-item" th:classappend="${currentPage == totalPages - 1} ? ' disabled'">
+            <li class="page-item" th:classappend="${page.last} ? ' disabled'">
                 <a class="page-link"
-                   th:href="@{${baseUrl}(page=${currentPage + 1}, size=${pageSize}, sortField=${sortField}, sortDir=${sortDir})}"
+                   th:href="@{${baseUrl}(page=${page.number + 1}, size=${page.size}, sort=${sortParam})}"
                    th:aria-label="#{msg.pagination.next}">
                     <span aria-hidden="true">&raquo;</span>
                 </a>

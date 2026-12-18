@@ -38,8 +38,7 @@
                     <input type="hidden" name="id" th:if="${param.id != null}" th:value="${param.id[0]}">
                     <input type="hidden" name="page" th:if="${param.page != null}" th:value="${param.page[0]}">
                     <input type="hidden" name="size" th:if="${param.size != null}" th:value="${param.size[0]}">
-                    <input type="hidden" name="sortField" th:if="${param.sortField != null}" th:value="${param.sortField[0]}">
-                    <input type="hidden" name="sortDir" th:if="${param.sortDir != null}" th:value="${param.sortDir[0]}">
+                    <input type="hidden" name="sort" th:if="${param.sort != null}" th:value="${param.sort[0]}">
                     <label for="langSelect" class="visually-hidden" th:text="#{msg.nav.language}">Idioma</label>
                     <select id="langSelect" name="lang" class="form-select form-select-sm"
                             onchange="this.form.submit()">

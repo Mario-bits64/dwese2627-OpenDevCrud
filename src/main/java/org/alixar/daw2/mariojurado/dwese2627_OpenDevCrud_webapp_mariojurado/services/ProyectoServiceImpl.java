@@ -1,21 +1,22 @@
 package org.alixar.daw2.mariojurado.dwese2627_OpenDevCrud_webapp_mariojurado.services;
 
-import org.alixar.daw2.mariojurado.dwese2627_OpenDevCrud_webapp_mariojurado.daos.ProyectoDAO;
-import org.alixar.daw2.mariojurado.dwese2627_OpenDevCrud_webapp_mariojurado.daos.UsuarioDAO;
 import org.alixar.daw2.mariojurado.dwese2627_OpenDevCrud_webapp_mariojurado.dtos.*;
 import org.alixar.daw2.mariojurado.dwese2627_OpenDevCrud_webapp_mariojurado.entities.Proyecto;
 import org.alixar.daw2.mariojurado.dwese2627_OpenDevCrud_webapp_mariojurado.entities.Usuario;
 import org.alixar.daw2.mariojurado.dwese2627_OpenDevCrud_webapp_mariojurado.exceptions.DuplicateResourceException;
 import org.alixar.daw2.mariojurado.dwese2627_OpenDevCrud_webapp_mariojurado.exceptions.ResourceNotFoundException;
 import org.alixar.daw2.mariojurado.dwese2627_OpenDevCrud_webapp_mariojurado.mappers.ProyectoMapper;
+import org.alixar.daw2.mariojurado.dwese2627_OpenDevCrud_webapp_mariojurado.repositories.ProyectoRepository;
+import org.alixar.daw2.mariojurado.dwese2627_OpenDevCrud_webapp_mariojurado.repositories.UsuarioRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.util.List;
 
 /**
  * Implementación del servicio del CRUD de proyectos.
@@ -30,27 +31,29 @@ public class ProyectoServiceImpl implements ProyectoService {
     private static final Logger logger = LoggerFactory.getLogger(ProyectoServiceImpl.class);
 
     @Autowired
-    private ProyectoDAO proyectoDAO;
+    private ProyectoRepository proyectoRepository;
 
     @Autowired
-    private UsuarioDAO usuarioDAO;
+    private UsuarioRepository usuarioRepository;
 
     /**
-     * Devuelve una página de proyectos ordenada.
+     * Devuelve un listado paginado y ordenado de proyectos.
+     *
+     * @param pageable paginación y ordenación
+     * @return página de {@link ProyectoDTO}
      */
     @Override
     @Transactional(readOnly = true)
-    public List<ProyectoDTO> listPage(int page, int size, String sortField, String sortDir) {
-        return ProyectoMapper.toDTOList(proyectoDAO.listProyectosPage(page, size, sortField, sortDir));
-    }
+    public Page<ProyectoDTO> list(Pageable pageable) {
+        logger.info("Listing proyectos with pagination: {}", pageable);
 
-    /**
-     * Devuelve el número total de proyectos.
-     */
-    @Override
-    @Transactional(readOnly = true)
-    public long count() {
-        return proyectoDAO.countProyectos();
+        Page<ProyectoDTO> proyectos = proyectoRepository.findAll(pageable)
+                .map(ProyectoMapper::toDTO);
+
+        logger.info("Retrieved {} proyectos from a total of {}.",
+                proyectos.getNumberOfElements(), proyectos.getTotalElements());
+
+        return proyectos;
     }
 
     /**
@@ -59,10 +62,8 @@ public class ProyectoServiceImpl implements ProyectoService {
     @Override
     @Transactional(readOnly = true)
     public ProyectoDetailDTO getDetail(Long id) {
-        Proyecto proyecto = proyectoDAO.getProyectoById(id);
-        if (proyecto == null) {
-            throw new ResourceNotFoundException("proyecto", "id", id);
-        }
+        Proyecto proyecto = proyectoRepository.findByIdWithUsuario(id)
+                .orElseThrow(() -> new ResourceNotFoundException("proyecto", "id", id));
         return ProyectoMapper.toDetailDTO(proyecto);
     }
 
@@ -72,10 +73,8 @@ public class ProyectoServiceImpl implements ProyectoService {
     @Override
     @Transactional(readOnly = true)
     public ProyectoUpdateDTO getForEdit(Long id) {
-        Proyecto proyecto = proyectoDAO.getProyectoById(id);
-        if (proyecto == null) {
-            throw new ResourceNotFoundException("proyecto", "id", id);
-        }
+        Proyecto proyecto = proyectoRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("proyecto", "id", id));
         return ProyectoMapper.toUpdateDTO(proyecto);
     }
 
@@ -84,7 +83,7 @@ public class ProyectoServiceImpl implements ProyectoService {
      */
     @Override
     public void create(ProyectoCreateDTO dto) {
-        if (proyectoDAO.existsProyectoByNombre(dto.getNombre())) {
+        if (proyectoRepository.existsByNombre(dto.getNombre())) {
             throw new DuplicateResourceException("proyecto", "nombre", dto.getNombre());
         }
 
@@ -92,7 +91,7 @@ public class ProyectoServiceImpl implements ProyectoService {
         Proyecto proyecto = ProyectoMapper.toEntity(dto, usuario);
         proyecto.setFechaCreacion(LocalDateTime.now());
 
-        proyectoDAO.insertProyecto(proyecto);
+        proyectoRepository.save(proyecto);
         logger.info("Proyecto {} insertado con éxito.", proyecto.getNombre());
     }
 
@@ -101,18 +100,16 @@ public class ProyectoServiceImpl implements ProyectoService {
      */
     @Override
     public void update(ProyectoUpdateDTO dto) {
-        if (proyectoDAO.existsProyectoByNombreAndNotId(dto.getNombre(), dto.getId())) {
+        if (proyectoRepository.existsByNombreAndIdNot(dto.getNombre(), dto.getId())) {
             throw new DuplicateResourceException("proyecto", "nombre", dto.getNombre());
         }
 
-        Proyecto proyecto = proyectoDAO.getProyectoById(dto.getId());
-        if (proyecto == null) {
-            throw new ResourceNotFoundException("proyecto", "id", dto.getId());
-        }
+        Proyecto proyecto = proyectoRepository.findById(dto.getId())
+                .orElseThrow(() -> new ResourceNotFoundException("proyecto", "id", dto.getId()));
 
         Usuario usuario = findUsuario(dto.getUsuarioId());
         ProyectoMapper.copyToExistingEntity(dto, proyecto, usuario);
-        proyectoDAO.updateProyecto(proyecto);
+        proyectoRepository.save(proyecto);
         logger.info("Proyecto con ID {} actualizado con éxito.", proyecto.getId());
     }
 
@@ -121,20 +118,17 @@ public class ProyectoServiceImpl implements ProyectoService {
      */
     @Override
     public void delete(Long id) {
-        if (!proyectoDAO.existsProyectoById(id)) {
+        if (proyectoRepository.findById(id).isEmpty()) {
             throw new ResourceNotFoundException("proyecto", "id", id);
         }
-        proyectoDAO.deleteProyecto(id);
+        proyectoRepository.deleteById(id);
     }
 
     /**
      * Busca el usuario elegido en el formulario. Lanza excepción si no existe.
      */
     private Usuario findUsuario(Long usuarioId) {
-        Usuario usuario = usuarioDAO.getUsuarioById(usuarioId);
-        if (usuario == null) {
-            throw new ResourceNotFoundException("usuario", "id", usuarioId);
-        }
-        return usuario;
+        return usuarioRepository.findById(usuarioId)
+                .orElseThrow(() -> new ResourceNotFoundException("usuario", "id", usuarioId));
     }
 }
