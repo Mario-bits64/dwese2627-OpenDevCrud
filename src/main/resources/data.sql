@@ -3,7 +3,7 @@ INSERT IGNORE INTO usuarios (
     id_usuario, email, password_hash, rol_sistema, activo,
     avatar_url, doble_factor_activo, fecha_registro
 ) VALUES
-(1, 'Mario_bits64', '$2a$12$koblRgxFl1ZebXWYYSeuYe2qzq0LkSYQ46g2pZzo0/KeF7hiPZPkK', 'ADMIN',         TRUE, NULL, FALSE, NOW()),
+(1, 'Mario-bits64', '$2a$12$koblRgxFl1ZebXWYYSeuYe2qzq0LkSYQ46g2pZzo0/KeF7hiPZPkK', 'ADMIN',         TRUE, NULL, FALSE, NOW()),
 (2, 'laura@opendev.local', '$2a$12$HnF3pSI.kpCNujmMgcQDA.fbGt2TFPbmMDH.rT4wUKLvOKEzsvlTC', 'DESARROLLADOR', TRUE, NULL, TRUE,  NOW());
 
 INSERT IGNORE INTO proyectos (
