@@ -1,5 +1,7 @@
 package org.alixar.daw2.mariojurado.dwese2627_OpenDevCrud_webapp_mariojurado.config;
 
+import org.alixar.daw2.mariojurado.dwese2627_OpenDevCrud_webapp_mariojurado.handlers.CustomOAuth2FailureHandler;
+import org.alixar.daw2.mariojurado.dwese2627_OpenDevCrud_webapp_mariojurado.handlers.CustomOAuth2SuccessHandler;
 import org.alixar.daw2.mariojurado.dwese2627_OpenDevCrud_webapp_mariojurado.services.CustomUserDetailsService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -28,6 +30,13 @@ public class SecurityConfig {
 
     @Autowired
     private CustomUserDetailsService customUserDetailsService;
+
+    @Autowired
+    private CustomOAuth2SuccessHandler customOAuth2SuccessHandler;
+
+
+    @Autowired
+    private CustomOAuth2FailureHandler customOAuth2FailureHandler;
 
 
 
@@ -75,6 +84,13 @@ public class SecurityConfig {
                             .invalidateHttpSession(true)
                             .deleteCookies("JSESSIONID")
                             .permitAll();
+                })
+                .oauth2Login(oauth2 -> {
+                    logger.debug("Configurando login con OAuth2");
+                    oauth2
+                            .loginPage("/login")        // Reutiliza la página de inicio de sesión personalizada
+                            .successHandler(customOAuth2SuccessHandler) // Usa el Success Handler personalizado
+                            .failureHandler(customOAuth2FailureHandler); // Handler para fallo en autenticación
                 })
                 .sessionManagement(session -> {
                     logger.debug("Configurando política de gestión de sesiones");
