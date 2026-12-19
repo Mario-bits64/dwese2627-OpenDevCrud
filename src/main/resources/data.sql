@@ -3,8 +3,8 @@ INSERT IGNORE INTO usuarios (
     id_usuario, email, password_hash, rol_sistema, activo,
     avatar_url, doble_factor_activo, fecha_registro
 ) VALUES
-(1, 'mario@opendev.local', 'mario123', 'DESARROLLADOR', TRUE, NULL, FALSE, NOW()),
-(2, 'laura@opendev.local', 'laura123', 'DESARROLLADOR', TRUE, NULL, TRUE,  NOW());
+(1, 'mario@opendev.local', '$2a$12$HnF3pSI.kpCNujmMgcQDA.fbGt2TFPbmMDH.rT4wUKLvOKEzsvlTC', 'ADMIN',         TRUE, NULL, FALSE, NOW()),
+(2, 'laura@opendev.local', '$2a$12$HnF3pSI.kpCNujmMgcQDA.fbGt2TFPbmMDH.rT4wUKLvOKEzsvlTC', 'DESARROLLADOR', TRUE, NULL, TRUE,  NOW());
 
 INSERT IGNORE INTO proyectos (
     id_proyecto, nombre, descripcion, perfiles_necesarios, fase, visibilidad,

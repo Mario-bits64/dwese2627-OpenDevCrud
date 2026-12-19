@@ -16,6 +16,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -316,6 +317,7 @@ public class ProyectoController {
      * Elimina un proyecto de la base de datos.
      */
     @PostMapping("/delete")
+    @PreAuthorize("hasRole('ADMIN')")
     public String deleteProyecto(@RequestParam("id") Long id,
                                  RedirectAttributes redirectAttributes,
                                  Locale locale) {

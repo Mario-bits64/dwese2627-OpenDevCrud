@@ -1,4 +1,4 @@
-<header th:fragment="header" class="border-bottom bg-light" xmlns:th="http://www.thymeleaf.org">
+<header th:fragment="header" class="border-bottom bg-light" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
     <nav class="navbar navbar-expand-lg">
         <div class="container-fluid">
 
@@ -32,6 +32,14 @@
                     </li>
                 </ul>
 
+                <!-- Texto bienvenida (solo autenticado) -->
+                <div class="d-none d-lg-flex align-items-center me-3"
+                     sec:authorize="isAuthenticated()">
+                    <span class="small text-secondary fw-medium me-1" th:text="#{msg.nav.welcome}">Bienvenido,</span>
+                    <span class="small fw-semibold text-primary text-truncate" style="max-width:220px"
+                          sec:authentication="name"></span>
+                </div>
+
 
                 <!-- Selector de idioma -->
                 <form method="get" action="" class="d-lg-flex align-items-center me-3">
@@ -46,6 +54,19 @@
                         <option value="en" th:selected="${#locale.language == 'en'}" th:text="#{msg.language.english}">Inglés</option>
                     </select>
                 </form>
+
+                <!-- Boton login -->
+                <div sec:authorize="!isAuthenticated()">
+                    <a class="btn btn-outline-primary btn-sm" th:href="@{/login}">Login</a>
+                </div>
+
+                <!-- Logout (solo autenticado) -->
+                <div sec:authorize="isAuthenticated()">
+                    <!-- El logout debe ser POST a /logout; th:action añade el token CSRF automáticamente -->
+                    <form th:action="@{/logout}" method="post" class="m-0">
+                        <button type="submit" class="dropdown-item text-danget" th:text="#{msg.nav.logout}">Cerrar sesión</button>
+                    </form>
+                </div>
             </div>
         </div>
     </nav>
